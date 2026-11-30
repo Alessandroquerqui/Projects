@@ -33,7 +33,6 @@ Structural similarity ($\mathrm{MS\text{-}SSIM}$) is computed across 5 scales us
 
 Rather than designing a new neural network from scratch, we built a **deterministic, content-adaptive operating-point selector** on top of a portfolio of strong pretrained neural codecs and domain-adapted decoders.
 
-```text
 Input Image / Scene
 │
 ▼
