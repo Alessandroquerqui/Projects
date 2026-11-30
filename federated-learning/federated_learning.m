@@ -1,34 +1,10 @@
 %% Federated Learning Simulation: IID vs Non-IID Data (+ FedProx mitigation)
-%
-% Storyline:
-%   1) FedAvg converges well when client data is IID.
-%   2) Under EXTREME Non-IID data (each client owns only 2 out of 10
-%      classes, i.e. no client has ANY information about most classes),
-%      FedAvg degrades. FedProx (Li et al., 2020) -- which penalizes
-%      local weights drifting away from the global model -- does NOT
-%      meaningfully recover this gap, because the problem here is
-%      missing information per client, not excessive local drift: a
-%      proximal term can limit how far a client moves, but it cannot
-%      inject information the client never had access to.
-%   3) Under MODERATE Non-IID data (Dirichlet-based label skew: every
-%      client sees ALL classes, but in very unbalanced proportions),
-%      FedProx is expected to actually help, because here the failure
-%      mode of FedAvg genuinely is client drift -- exactly what FedProx
-%      is designed to mitigate. This is also the regime under which
-%      FedProx is evaluated in its original paper.
-%
-% Model: multinomial logistic regression (softmax regression), trained
-% with FedAvg / FedProx (local gradient descent + weighted averaging).
-%
-% Dataset: MATLAB's built-in "Digit Dataset" (10 classes, 0-9, 28x28
-% grayscale images), shipped as sample data with the Deep Learning
-% Toolbox. Falls back to local MNIST CSV files, then to a synthetic toy
-% dataset, if unavailable (see LOAD DATA section).
+
 
 clear; clc; close all;
 rng(1);  % reproducibility
 
-%% ------------------ 1. LOAD DATA ------------------
+%% DATA LOADING ------------------
 digitDatasetPath = fullfile(matlabroot,'toolbox','nnet','nndemos', ...
     'nndatasets','DigitDataset');
 
@@ -51,14 +27,10 @@ end
 
 numFeatures = size(X,2);
 
-% Feature standardization (zero mean, unit variance per pixel).
-% Raw pixel values (0-1 after /255) are very ill-conditioned for plain
-% fixed-step gradient descent: many border pixels are ~always 0 (near-
-% zero gradient), while central pixels have high variance. Centering
-% and rescaling greatly speeds up convergence for the SAME learning
-% rate and number of iterations.
+% Feature standardization (zero mean, unit variance per pixel):
+%Centering and rescaling to speed up convergence
 muX = mean(X, 1);
-sdX = std(X, 1) + 1e-8;   % epsilon avoids division by zero on dead pixels
+sdX = std(X, 1) + 1e-8;  
 X = (X - muX) ./ sdX;
 
 % Train/test split (80/20), stratified per class
@@ -68,14 +40,10 @@ fprintf('Loaded dataset: %d samples, %d features, %d classes\n', ...
     size(X,1), numFeatures, numClasses);
 fprintf('Train samples: %d | Test samples: %d\n', size(XTrain,1), size(XTest,1));
 
-%% ------------------ 2. FEDERATED LEARNING SETUP ------------------
+%% FEDERATED LEARNING SETUP 
 numClients      = 5;
 numRounds       = 100;    % global communication rounds
-localEpochs     = 20;     % local gradient steps per round -- kept high so
-                           % that, under Non-IID data, plain FedAvg has
-                           % enough local computation to drift noticeably
-                           % before averaging (this is also the regime
-                           % where FedProx has visible room to act).
+localEpochs     = 20;     % local gradient steps per round 
 localLR         = 0.5;    % local learning rate
 lambda          = 1e-4;   % L2 regularization
 muProx          = 0.3;    % FedProx proximal-term coefficient (0 = plain FedAvg)
@@ -84,48 +52,46 @@ alphaDirichlet  = 0.5;    % Dirichlet concentration for the moderate Non-IID
                            % (alpha -> 0 approaches the extreme case: all mass
                            % on one class per client). Larger alpha -> closer
                            % to IID (alpha -> inf gives uniform proportions).
-                           % 0.5 is a standard "fairly heterogeneous but not
-                           % pathological" choice in the FL literature.
-
-%% ------------------ 3. BUILD CLIENT PARTITIONS ------------------
+                           
+%% BUILD CLIENT PARTITIONS 
 clientsIID      = partitionIID(XTrain, YTrain, numClients);
 clientsExtreme  = partitionNonIIDExtreme(XTrain, YTrain, numClients, numClasses);
 clientsDirichlet = partitionDirichlet(XTrain, YTrain, numClients, numClasses, alphaDirichlet);
 
-%% ------------------ 4. RUN EXPERIMENTS ------------------
-% --- 4a. IID (FedAvg) ---
+%% EXPERIMENTS 
+% a. IID (FedAvg) ---
 fprintf('\n--- [1/5] FedAvg on IID partition ---\n');
 [accIID, lossIID, Wiid, biid] = runFedAvg(clientsIID, XTest, YTest, numFeatures, ...
     numClasses, numRounds, localEpochs, localLR, lambda, 0);
 
-% --- 4b. Extreme Non-IID (FedAvg) ---
+% b. Extreme Non-IID (FedAvg) ---
 fprintf('\n--- [2/5] FedAvg on EXTREME Non-IID partition ---\n');
 [accExtFedAvg, lossExtFedAvg, Wext, bext] = runFedAvg(clientsExtreme, XTest, YTest, ...
     numFeatures, numClasses, numRounds, localEpochs, localLR, lambda, 0);
 
-% --- 4c. Extreme Non-IID (FedProx) ---
+% c. Extreme Non-IID (FedProx) ---
 fprintf('\n--- [3/5] FedProx on EXTREME Non-IID partition ---\n');
 [accExtFedProx, lossExtFedProx, WextProx, bextProx] = runFedAvg(clientsExtreme, XTest, YTest, ...
     numFeatures, numClasses, numRounds, localEpochs, localLR, lambda, muProx);
 
-% --- 4d. Moderate Non-IID / Dirichlet (FedAvg) ---
+% d. Moderate Non-IID / Dirichlet (FedAvg) ---
 fprintf('\n--- [4/5] FedAvg on MODERATE (Dirichlet) Non-IID partition ---\n');
 [accDirFedAvg, lossDirFedAvg, Wdir, bdir] = runFedAvg(clientsDirichlet, XTest, YTest, ...
     numFeatures, numClasses, numRounds, localEpochs, localLR, lambda, 0);
 
-% --- 4e. Moderate Non-IID / Dirichlet (FedProx) ---
+% e. Moderate Non-IID / Dirichlet (FedProx) ---
 fprintf('\n--- [5/5] FedProx on MODERATE (Dirichlet) Non-IID partition ---\n');
 [accDirFedProx, lossDirFedProx, WdirProx, bdirProx] = runFedAvg(clientsDirichlet, XTest, YTest, ...
     numFeatures, numClasses, numRounds, localEpochs, localLR, lambda, muProx);
 
-% --- 4f. Centralized baseline (upper bound: all data pooled, no federation) ---
+% f. Centralized baseline (upper bound: all data pooled, no federation) ---
 fprintf('\n--- [Centralized] Softmax regression trained on all data pooled together ---\n');
 [Wcentral, bcentral] = localTrain(XTrain, YTrain, zeros(numFeatures, numClasses), ...
     zeros(1, numClasses), numClasses, numRounds*localEpochs, localLR, lambda, 0);
 [accCentral, lossCentral] = evaluate(XTest, YTest, Wcentral, bcentral, numClasses);
 fprintf('Centralized | Test acc: %.3f | Test loss: %.4f\n', accCentral, lossCentral);
 
-%% ------------------ 5. VISUALIZE CLIENT DATA DISTRIBUTIONS ------------------
+%%VISUALIZE CLIENT DATA DISTRIBUTIONS
 figure('Name','Client label distributions','Position',[100 100 1300 400]);
 colors = turbo(10);   % oppure: parula(10), jet(10), cool(10), hsv(10), winter(10)
 subplot(1,3,1);
@@ -138,7 +104,7 @@ subplot(1,3,3);
 plotClientDistribution(clientsDirichlet, numClasses,colors);
 title(sprintf('Moderate Non-IID (Dirichlet, \\alpha=%.2f)', alphaDirichlet));
 
-%% ------------------ 6. CONVERGENCE: EXTREME NON-IID SCENARIO ------------------
+%% CONVERGENCE: EXTREME NON-IID SCENARIO
 figure('Name','Convergence - Extreme Non-IID','Position',[100 550 1300 400]);
 subplot(1,2,1);
 plot(1:numRounds, accIID, '-o', 'Color', '#272DA8','LineWidth', 1.5); hold on;
@@ -156,7 +122,7 @@ xlabel('Communication round'); ylabel('Test cross-entropy loss');
 legend('IID','Extreme Non-IID (FedAvg)','Extreme Non-IID (FedProx)','Location','northeast');
 title('Loss - Extreme Non-IID scenario'); grid on;
 
-%% ------------------ 7. CONVERGENCE: MODERATE (DIRICHLET) NON-IID SCENARIO ------------------
+%% CONVERGENCE: MODERATE (DIRICHLET) NON-IID SCENARIO 
 figure('Name','Convergence - Moderate (Dirichlet) Non-IID','Position',[100 1000 1300 400]);
 subplot(1,2,1);
 plot(1:numRounds, accIID, '-o','Color', '#272DA8', 'LineWidth', 1.5); hold on;
@@ -174,7 +140,7 @@ xlabel('Communication round'); ylabel('Test cross-entropy loss');
 legend('IID','Dirichlet Non-IID (FedAvg)','Dirichlet Non-IID (FedProx)','Location','northeast');
 title(sprintf('Loss - Moderate Non-IID scenario (\\alpha=%.2f)', alphaDirichlet)); grid on;
 
-%% ------------------ 8. CONFUSION MATRICES (extreme scenario) ------------------
+%% CONFUSION MATRICES (extreme scenario) 
 % Shows WHY FedProx does not help in the extreme case: entire classes
 % get systematically confused/missed, which a proximal term cannot fix.
 predIID     = predictLabels(XTest, Wiid, biid);
@@ -193,7 +159,7 @@ plotConfusion(CextAvg, sprintf('Extreme Non-IID - FedAvg (acc=%.3f)', accExtFedA
 subplot(1,3,3);
 plotConfusion(CextProx, sprintf('Extreme Non-IID - FedProx (acc=%.3f)', accExtFedProx(end)));
 
-%% ------------------ 9. SUMMARY: FINAL ACCURACY ACROSS ALL SCENARIOS ------------------
+%% SUMMARY: FINAL ACCURACY ACROSS ALL SCENARIOS 
 finalAcc = [accCentral, accIID(end), accExtFedAvg(end), accExtFedProx(end), ...
             accDirFedAvg(end), accDirFedProx(end)];
 scenarioNames = {'Centralized', 'IID', ...
@@ -227,7 +193,8 @@ fprintf('Extreme Non-IID  (FedProx): acc = %.3f | loss = %.4f\n', accExtFedProx(
 fprintf('Dirichlet Non-IID(FedAvg) : acc = %.3f | loss = %.4f\n', accDirFedAvg(end), lossDirFedAvg(end));
 fprintf('Dirichlet Non-IID(FedProx): acc = %.3f | loss = %.4f\n', accDirFedProx(end), lossDirFedProx(end));
 fprintf('===========================================================\n');
-%% ===================== LOCAL FUNCTIONS =====================
+
+%%  LOCAL FUNCTIONS
 
 function rgb = hex2rgb(hexStr)
     hexStr = erase(hexStr, '#');
