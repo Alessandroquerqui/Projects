@@ -27,9 +27,7 @@ We did not design new architectures: we built a selection pipeline on top of str
 - **Reproducibility:** fixed seed, deterministic GPU algorithms and a fully offline pipeline (dependencies and weights attached as Kaggle datasets, checked with SHA-256).
 
 ## Files
-
-- `[notebook_name].ipynb` – commented submission notebook
-- `[notebook_name].pdf` – PDF version of the commented notebook
+- [`SOLUTION.md`](SOLUTION.md) – Full technical write-up covering the operating-point search architecture, model portfolio & underwater decoder fine-tuning, task-specific strategies, validation ablations, and discarded experiments.
 
 ## Tools
 
