@@ -33,28 +33,17 @@ Structural similarity ($\mathrm{MS\text{-}SSIM}$) is computed across 5 scales us
 
 Rather than designing a new neural network from scratch, we built a **deterministic, content-adaptive operating-point selector** on top of a portfolio of strong pretrained neural codecs and domain-adapted decoders.
 
-Input Image / Scene
-│
-▼
-┌──────────────────────────────────────────────────────────┐
-│  Candidate Grid (Model, Scale, Quantisation Step, Mode)  │
-└───────────────────────────┬──────────────────────────────┘
-                            │  For each candidate:
-                            ▼
+Input Image / Scene ──► Candidate Grid (Model, Scale, Quantisation Step, Mode)
+
+For each candidate:
 1. Downscale & pad input image
 2. Neural encode ──► Real entropy-coded bitstream (bytes)
 3. Discard immediately if len(payload) > effective_budget
 4. Decode bitstream ──► Unpad & resample to native (H, W)
 5. Apply transmitted per-channel RGB bias correction
 6. Compute exact PSNR, MS-SSIM, and CR from true payload size
-                            │
-                            ▼
-┌──────────────────────────────────────────────────────────┐
-│  Rank by: (Quality Constraints Met, Empirical Proxy, -Size)│
-└───────────────────────────┬──────────────────────────────┘
-                            │
-                            ▼
-                 Optimal Binary Payload
+
+Rank by: (Quality Constraints Met, Empirical Proxy, -Size) ──► Optimal Binary Payload
 
 ### Key Design Principles
 * **True Bitstream Evaluation (No Likelihood Approximations):** Many learned compression pipelines estimate bitrate via latent cross-entropy ($-\log_2 p(\hat{y})$). Instead, our encoder executes a real entropy encode/decode round-trip for every candidate configuration, counting the exact byte length of the serialized binary container (model ID, native/working dimensions, quantization step, latent shapes, RGB bias offsets, and entropy stream).
