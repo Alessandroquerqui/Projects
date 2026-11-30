@@ -4,7 +4,7 @@
 clear; clc; close all;
 rng(1);  % reproducibility
 
-%% DATA LOADING ------------------
+%% DATA LOADING 
 digitDatasetPath = fullfile(matlabroot,'toolbox','nnet','nndemos', ...
     'nndatasets','DigitDataset');
 
