@@ -1,7 +1,7 @@
 # WSENSE Underwater Neural Compression Challenge – 🥇 1st place
 
 **Kaggle competition, WSENSE training camp at Sapienza University of Rome – September 2026**
-Team of 3: Alessandro Querqui, [TEAMMATE 2], [TEAMMATE 3]
+Team of 3: Alessandro Querqui, Leonardo Paiella, Axel Romanelli
 
 **Result:** 1st place out of 27 teams, final private leaderboard score **1.2446** (the organisers' reference is 1.00).
 
