@@ -46,7 +46,7 @@ For each candidate:
 Rank by: (Quality Constraints Met, Empirical Proxy, -Size) ──► Optimal Binary Payload
 
 ### Key Design Principles
-* **True Bitstream Evaluation (No Likelihood Approximations):** Many learned compression pipelines estimate bitrate via latent cross-entropy ($-\log_2 p(\hat{y})$). Instead, our encoder executes a real entropy encode/decode round-trip for every candidate configuration, counting the exact byte length of the serialized binary container (model ID, native/working dimensions, quantization step, latent shapes, RGB bias offsets, and entropy stream).
+* **True Bitstream Evaluation (No Likelihood Approximations):** Many learned compression pipelines estimate bitrate via latent cross-entropy (−log₂ p(ŷ)). Instead, our encoder executes a real entropy encode/decode round-trip for every candidate configuration, counting the exact byte length of the serialized binary container (model ID, native/working dimensions, quantization step, latent shapes, RGB bias offsets, and entropy stream).
 * **Encoder-Only Search & Strict Isolation:** The encoder uses the ground-truth image solely to select the best configuration. At decode time, the decoder receives **only** the transmitted binary payload and shared model weights, running in an isolated worker process.
 * **Selection Ranking & Quality Guardrails:** Candidates are ranked lexicographically by `(quality_ok, proxy, -payload_bytes)`:
   1. **Quality guardrail (`quality_ok`):** Enforces $18.0 \le \mathrm{PSNR} \le 45.0\text{ dB}$ and $\mathrm{MS\text{-}SSIM} \ge 0.60$ (with automatic fallback scales if no primary candidate qualifies).
