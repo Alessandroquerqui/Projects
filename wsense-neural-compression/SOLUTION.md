@@ -95,7 +95,7 @@ We integrated Hierarchical Progressive Context Model (`HPCM-1B` and `HPCM-Large`
 
 ### Task 2: Fixed Byte-Budget Compression (85 Candidates)
 * Evaluates a denser grid covering scales up to $1.0$ (full native resolution for `HPCM-Large`) and finer quantization steps.
-* **Strict Budget Filtering:** Every candidate's complete binary payload (including container headers and bias metadata) is checked against $\min(\text{budget\_bytes}, 5500)$ prior to ranking.
+* **Strict Budget Filtering:** Every candidate's complete binary payload (including container headers and bias metadata) is checked against `min(budget_bytes, 5500)` prior to ranking.
 * *Design Note on the 5,500-Byte Cap:* During early development, we introduced a conservative `BUDGET_CAP = 5500` bytes. While the evaluation harness later passed a `16,384`-byte budget, keeping the conservative cap yielded high compression ratios while comfortably clearing quality thresholds (see Section 6 for ablation details).
 
 ### Task 3: Same-Scene Group Compression (13 Candidates)
