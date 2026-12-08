@@ -5,6 +5,7 @@ Each folder contains a README with the problem, the approach and the results, an
 
 | Project | Area | Tools |
 |---|---|---|
+| [**Analysis of EEG Functional Networks in Drone Pilots (Master's Thesis)**](./master-s-thesis-neural-efficiency) | Computational neuroscience, functional connectivity, NBS | R, MATLAB, BrainNet Viewer |
 | [**WSENSE Underwater Neural Compression Challenge**](./wsense-neural-compression) – 🥇 1st place out of 27 teams | Deep learning, image compression | Python, PyTorch, CompressAI |
 | [**Detecting Fake Reviewer Communities on Amazon**](./amazon-fake-reviewer-communities) | Network analysis, fraud detection | Python, NetworkX, igraph, cdlib |
 | [**TCR–Epitope Binding Prediction**](./tcr-epitope-binding) | Supervised ML, biological sequences | Python, scikit-learn, XGBoost, TensorFlow/Keras |
