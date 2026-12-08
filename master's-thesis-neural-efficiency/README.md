@@ -66,4 +66,4 @@ Between-group NBS analysis across all conditions revealed that novices and exper
 ## Full Thesis Document
 For complete mathematical formulations, methodological limitations (scalp-level volume conduction, zero-lag broadband correlation, cohort demographics), and 3D brain visualizations, please refer to the full PDF:
 
-📄 **[Read the Full Thesis (PDF)](./thesis_document.pdf)**
+📄 **[Read the Full Thesis (PDF)](./thesis.pdf)**
