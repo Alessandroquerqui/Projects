@@ -8,7 +8,7 @@ In federated learning many devices train a model locally and share only the upda
 
 ## Setup
 
-- **Dataset:** MNIST Digit Dataset (10 classes, 28×28 images), 10,000 samples, stratified 80/20 train/test split, per-pixel z-score standardization.
+- **Dataset:** MATLAB Digit Dataset, Deep Learning Toolbox (10 classes, 28×28 images), 10,000 samples, stratified 80/20 train/test split, per-pixel z-score standardization.
 - **Model:** softmax regression (multinomial logistic regression), trained with full-batch gradient descent.
 - **Federation:** 5 clients, 100 communication rounds, 20 local epochs per round, local learning rate 0.5.
 - **FedProx:** adds a proximal term `(μ/2)·‖w − w_global‖²` to each client's local objective, penalising local weights that drift away from the global model. `μ = 0` recovers plain FedAvg; here `μ = 0.3`.
@@ -31,7 +31,7 @@ Everything is implemented from scratch in MATLAB, including the softmax training
 | Extreme Non-IID | 0.695 | 0.691 |
 | Moderate Non-IID (Dirichlet) | 0.739 | 0.744 |
 
-(Centralized training on all data pooled together is used as an upper-bound reference.)
+(Centralized training on all data pooled together is used as an upper-bound reference [0.757].)
 
 ## Key finding
 
