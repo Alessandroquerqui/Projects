@@ -62,12 +62,15 @@ $$\text{Session Score} = 1.0 + \frac{9.0}{1.0 + e^{-(\text{Session Delta} / 4.2)
 
 ## Screenshots
 
-> *Replace the placeholders below with actual screenshots of the mobile interface:*
+| Workout Logging (Contextual Hints) | Routine Template & Bulk Generation |
+| :---: | :---: |
+| <img src="screenshots/form_logging.png" width="260" alt="Workout Logging Form"> | <img src="screenshots/routine_generator.png" width="260" alt="Routine Generator"> |
+| *Dynamic exercise selection with last session reference, target sets/reps, and notes.* | *Saved routine view with 1-click bulk generation of all linked exercises.* |
 
-- `screenshots/workout_log.png` — Exercise instance form & saved routine generation
-- `screenshots/analytics_charts.png` — Load/efficiency progression & muscle group frequency histograms
-- `screenshots/session_score.png` — Session summary card & overload alerts (`❗`)
-- `screenshots/calendar_weight.png` — Color-coded training calendar & bodyweight trend
+| Load & Efficiency Progression | Session Score Dashboard |
+| :---: | :---: |
+| <img src="screenshots/progression.png" width="260" alt="Load and Efficiency Chart"> | <img src="screenshots/session_scores.png" width="260" alt="Session Scores"> |
+| *Time-series comparing calculated Efficiency against 1st-set load and reps.* | *Sigmoid-based session ratings (1–10 scale) with N/D fallback for uncalibrated routines.* |
 
 ---
 
