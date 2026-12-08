@@ -1,10 +1,6 @@
 # Master's Thesis: Analysis of EEG Functional Networks
 **A Network-Based Statistic Study of Neural Efficiency in Novice and Expert Drone Pilots**
 
-[![PDF Thesis](https://img.shields.io/badge/Thesis-Download_PDF-blue.svg)](./thesis_document.pdf)
-[![R](https://img.shields.io/badge/Language-R-276DC3.svg)](https://www.r-project.org/)
-[![MATLAB](https://img.shields.io/badge/Software-MATLAB-orange.svg)](https://www.mathworks.com/)
-
 * **Candidate:** Alessandro Querqui | Master's Degree in Data Science, Sapienza University of Rome
 * **Advisors:** Dr. Walter Quattrociocchi, Dr. Niccolò Di Marco
 * **Data Acquisition:** Neuroscience Unit, Department of Medicine and Surgery, University of Parma (October 2026)
